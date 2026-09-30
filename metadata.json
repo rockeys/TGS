@@ -1,0 +1,8 @@
+{
+  "name": "Tata Steel",
+  "description": "Real-time industrial material location tracking, tracker device assignment, zone and area management, user access master administration, and interactive plant map dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    ""
+  ]
+}

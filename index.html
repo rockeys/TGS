@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tata Steel</title>
+    <link rel="icon" href="img/Tata_logo.png" type="image/svg+xml">
+    <meta name="description" content="Real-time industrial material location tracking, tracker device assignment, zone and area management, and interactive plant map dashboard." />
+    <meta property="og:title" content="Remix Material Traceability System1" />
+    <meta property="og:description" content="Real-time industrial material location tracking, tracker device assignment, zone and area management, and interactive plant map dashboard." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function() {
+        try {
+          var mode = localStorage.getItem('tgs_theme_mode');
+          if (mode === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="dark">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
