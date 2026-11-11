@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -39,4 +40,22 @@ body.dark {
 }
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #2563eb;
+}
+
+/* Custom Leaflet Dark Tooltip and Popups */
+.custom-dark-leaflet-tooltip {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(51, 65, 85, 0.8) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(4px) !important;
+}
+.custom-dark-leaflet-tooltip::before {
+  border-top-color: rgba(15, 23, 42, 0.95) !important;
+}
+
+/* OpenStreetMap Invert Filter for Night Mode */
+.dark-osm-tiles {
+  filter: invert(100%) hue-rotate(180deg);
 }

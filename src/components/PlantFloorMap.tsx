@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useTraceability } from '../context/TraceabilityContext';
 import { MaterialAsset, TagStatus } from '../types';
-import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { ZoomIn, ZoomOut, RotateCcw, Warehouse, Globe } from 'lucide-react';
+import { ExteriorOpenStreetMap, ExteriorZone, initialExteriorZones } from './ExteriorOpenStreetMap';
 
 interface MapDot {
   id: string;
@@ -20,10 +21,13 @@ export const PlantFloorMap: React.FC = () => {
     setSelectedAreaFilter,
     selectedStatusFilter,
     setSelectedStatusFilter,
+    selectedAsset,
     setSelectedAsset,
     searchQuery,
   } = useTraceability();
 
+  const [activeFloorTab, setActiveFloorTab] = useState<'in_shed' | 'exterior'>('in_shed');
+  const [exteriorZones, setExteriorZones] = useState<ExteriorZone[]>(initialExteriorZones);
   const [hoveredDot, setHoveredDot] = useState<MapDot | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
@@ -211,59 +215,125 @@ export const PlantFloorMap: React.FC = () => {
     }
   };
 
-  const areasList = [
-    { id: 'all', label: 'Area All', value: null },
-    { id: 'Area A', label: 'Area A', value: 'Area A' },
-    { id: 'Area B', label: 'Area B', value: 'Area B' },
-    { id: 'Area C', label: 'Area C', value: 'Area C' },
-    { id: 'Area E', label: 'Area E', value: 'Area E' },
-    { id: 'Area F', label: 'Area F', value: 'Area F' },
+  // In-shed facility floor areas
+  const inShedAreasList = [
+    { id: 'all', label: 'Area All', value: null, color: undefined },
+    { id: 'Area A', label: 'Area A', value: 'Area A', color: undefined },
+    { id: 'Area B', label: 'Area B', value: 'Area B', color: undefined },
+    { id: 'Area C', label: 'Area C', value: 'Area C', color: undefined },
+    { id: 'Area E', label: 'Area E', value: 'Area E', color: undefined },
+    { id: 'Area F', label: 'Area F', value: 'Area F', color: undefined },
   ];
+
+  // Exterior geofenced facility zones matching the exact names and colors of zones on the map
+  const exteriorAreasList = useMemo(
+    () => [
+      { id: 'all-exterior', label: 'All Exterior', value: null, color: '#38bdf8' },
+      ...exteriorZones.map((zone) => ({
+        id: zone.id,
+        label: zone.badgeLabel, // Exact name: "Open Area — Yard E", "Exterior Yard B", "Quarantine Yard F", "Rail Yard G"
+        value: zone.id,
+        color: zone.color,
+      })),
+    ],
+    [exteriorZones]
+  );
+
+  const currentAreaTabs = activeFloorTab === 'in_shed' ? inShedAreasList : exteriorAreasList;
+
+  const handleTabSwitch = (tab: 'in_shed' | 'exterior') => {
+    setActiveFloorTab(tab);
+    setSelectedAreaFilter(null); // Clear filter on tab change so all zones/areas in new view are visible
+  };
 
   return (
     <div className="bg-white dark:bg-[#0c2444] rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 dark:border-[#173e6b] space-y-3.5">
-      {/* Top Header: Title + Area Filter Pills matching reference screenshot */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg sm:text-xl font-bold text-[#1a2d48] dark:text-slate-100 font-sans tracking-tight">
-          Facility Floor Plan — Live Positions
-        </h2>
+      {/* Top Header: Title + Switch Tabs ("In shed Area" vs "Exterior Area") + Area Filter Pills */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-1 border-b border-slate-100 dark:border-[#14355a]">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-lg sm:text-xl font-bold text-[#1a2d48] dark:text-slate-100 font-sans tracking-tight">
+            Facility Floor Plan
+          </h2>
 
-        {/* Filter Pills */}
+          {/* Switch Tabs for In shed Area and Exterior Area (No page refresh) */}
+          <div className="flex item-center p-1 bg-[#e9eff6] dark:bg-[#091b30] rounded-xl border border-slate-200/80 dark:border-[#14355a]">
+            <button
+              id="tab-in-shed-area"
+              type="button"
+              onClick={() => handleTabSwitch('in_shed')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeFloorTab === 'in_shed'
+                  ? 'bg-[#14294b] dark:bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Warehouse className="w-3.5 h-3.5" />
+              <span>In shed Area</span>
+            </button>
+
+            <button
+              id="tab-exterior-area"
+              type="button"
+              onClick={() => handleTabSwitch('exterior')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeFloorTab === 'exterior'
+                  ? 'bg-[#14294b] dark:bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Exterior Area</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            </button>
+          </div>
+        </div>
+
+        
+      </div>
+      {/* Filter Pills: Shows In-shed Bays or Exterior Map Zone Names matching the map */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {areasList.map((area) => {
+          {currentAreaTabs.map((area) => {
             const isSelected = selectedAreaFilter === area.value;
             return (
               <button
                 key={area.id}
-                onClick={() => setSelectedAreaFilter(area.value)}
-                className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                onClick={() =>
+                  setSelectedAreaFilter(isSelected && area.value !== null ? null : area.value)
+                }
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#14294b] text-white shadow-xs'
+                    ? 'bg-[#14294b] dark:bg-blue-600 text-white shadow-xs ring-1 ring-blue-400/40'
                     : 'bg-[#e9eff6] dark:bg-[#122e50] text-[#5c708a] dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#183d6a] hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {area.label}
+                {area.color && (
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: area.color }}
+                  />
+                )}
+                <span>{area.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
 
-      {/* Main Floor Plan Canvas with reduced height, zoom controls, pan-and-drag */}
-      <div
-        ref={containerRef}
-        onWheel={handleWheel}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={() => {
-          handleMouseUp();
-          setHoveredDot(null);
-        }}
-        className={`relative w-full rounded-xl bg-[#e9eff6] dark:bg-[#091b30] overflow-hidden select-none border border-slate-200/60 dark:border-[#14355a] h-[330px] sm:h-[370px] ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
-        }`}
-      >
+      {/* Main Floor Plan: In shed Area (SVG) OR Exterior Area (OpenStreetMap Dark Theme) */}
+      {activeFloorTab === 'in_shed' ? (
+        <div
+          ref={containerRef}
+          onWheel={handleWheel}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={() => {
+            handleMouseUp();
+            setHoveredDot(null);
+          }}
+          className={`relative w-full rounded-xl bg-[#e9eff6] dark:bg-[#091b30] overflow-hidden select-none border border-slate-200/60 dark:border-[#14355a] h-[330px] sm:h-[370px] ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
+        >
         {/* Floating Zoom & Pan Controls (Top-Right of canvas) */}
         <div className="absolute top-3 right-3 z-30 flex items-center bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm p-1 gap-1">
           <button
@@ -661,6 +731,20 @@ export const PlantFloorMap: React.FC = () => {
           </div>
         )}
       </div>
+      ) : (
+        <ExteriorOpenStreetMap
+          selectedAreaFilter={selectedAreaFilter}
+          setSelectedAreaFilter={setSelectedAreaFilter}
+          selectedStatusFilter={selectedStatusFilter}
+          setSelectedStatusFilter={setSelectedStatusFilter}
+          selectedAsset={selectedAsset}
+          setSelectedAsset={setSelectedAsset}
+          searchQuery={searchQuery}
+          assets={assets}
+          exteriorZones={exteriorZones}
+          setExteriorZones={setExteriorZones}
+        />
+      )}
 
       {/* Bottom Legend Bar: Horizontally aligned pill bar matching reference image */}
       <div className="rounded-xl bg-[#e9eff6] dark:bg-[#091b30] border border-slate-200/60 dark:border-[#14355a] px-6 py-2.5 flex flex-wrap items-center justify-around gap-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
