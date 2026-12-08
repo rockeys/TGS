@@ -63,16 +63,22 @@ export const TrackerFleetView: React.FC = () => {
             <span>Hardware Tracker Fleet Management</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage BLE beacons, LoRaWAN transceivers, and battery health
+            Manage BLE beacons, LoRaWAN transceivers, UWB tags, and battery health
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          
+          <button
+            onClick={triggerManualPing}
+            className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition"
+          >
+            <Zap className="w-3.5 h-3.5 text-amber-500" />
+            <span>Simulate Fleet Heartbeat</span>
+          </button>
 
           <button
             onClick={() => setIsCreateTrackerOpen(true)}
-            className="px-4 py-2 rounded-lg bg-blue-600 cursor-pointer hover:bg-blue-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition"
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition"
           >
             <Plus className="w-4 h-4" />
             <span>+ Provision New Tracker</span>
@@ -128,9 +134,12 @@ export const TrackerFleetView: React.FC = () => {
             className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
           >
             <option value="all">All Hardware Types</option>
+            <option value="BLE Tag Mini4.0">BLE Tag Mini4.0</option>
+            <option value="Compact Tracker">Compact Tracker</option>
             <option value="BLE 5.2 Tag">BLE 5.2 Tag</option>
             <option value="LoRaWAN Long-Range">LoRaWAN Long-Range</option>
-            
+            <option value="UWB Precision Tag">UWB Precision Tag</option>
+            <option value="Passive RFID Rugged">Passive RFID Rugged</option>
             <option value="Cellular 4G/GPS">Cellular 4G/GPS</option>
           </select>
 

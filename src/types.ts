@@ -9,13 +9,27 @@ export type MaterialType =
 
 export type TagStatus = 'material_tag' | 'active_tag' | 'material_pon' | 'inactive';
 
-export type TrackerType = 'BLE 5.2 Tag' | 'LoRaWAN Long-Range' | 'Cellular 4G/GPS';
+export type TrackerType =
+  | 'BLE Tag Mini4.0'
+  | 'Compact Tracker'
+  | 'BLE 5.2 Tag'
+  | 'LoRaWAN Long-Range'
+  | 'UWB Precision Tag'
+  | 'Passive RFID Rugged'
+  | 'Cellular 4G/GPS';
 
 export interface TrackerDevice {
   id: string;
   trackerUid: string;
+  serialNumber?: string;
   trackerType: TrackerType;
+  city?: string;
+  plant?: string;
+  modelNumber?: string;
+  hwVersion?: string;
   macAddress: string;
+  bleId?: string;
+  dassAccount?: string;
   batteryLevel: number; // percentage 0-100
   signalRssi: number; // dBm e.g. -65
   firmwareVersion: string;
@@ -97,6 +111,13 @@ export interface MaterialAsset {
   statusNotes?: string;
   batteryLevel?: number;
   signalStrength?: string;
+  orderCategory?: 'PO' | 'BO';
+  uidName?: string;
+  wbsDescription?: string;
+  requiredQty?: number;
+  actualQty?: number;
+  imageName?: string;
+  imageUrl?: string;
 }
 
 export interface MovementHistoryItem {
